@@ -1,0 +1,976 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>College Gameday 2K26</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Roboto+Slab:wght@400;700&family=Inter:wght@400;500;700&family=Playfair+Display:wght@700&family=Oswald:wght@700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --player-primary: #3b82f6; --player-secondary: #ffffff;
+            --cpu-primary: #ef4444; --cpu-secondary: #ffffff;
+        }
+        body { 
+            font-family: 'Inter', sans-serif; 
+            touch-action: manipulation; 
+            background-color: #0a192f;
+            background-image: radial-gradient(circle at top right, rgba(12, 74, 110, 0.5), transparent 40%),
+                              radial-gradient(circle at bottom left, rgba(12, 74, 110, 0.5), transparent 40%);
+        }
+        .font-display { font-family: 'Roboto Slab', serif; }
+        .font-title { font-family: 'Oswald', sans-serif; letter-spacing: 0.05em; }
+        
+        /* V8.1 PS2 Era UI */
+        .panel {
+            background: linear-gradient(145deg, #2d3748, #1a202c);
+            border: 2px solid;
+            border-color: #4a5568 #1a202c #1a202c #4a5568;
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.5), 0 5px 15px rgba(0,0,0,0.4);
+        }
+        .menu-button, .play-button, .news-tab {
+            font-family: 'Oswald', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            background: linear-gradient(to bottom, #4a5568, #2d3748);
+            border: 2px solid;
+            border-color: #718096 #1a202c #1a202c #718096;
+            transition: all 0.1s ease-in-out;
+        }
+        .menu-button:hover, .play-button:hover:not(:disabled), .news-tab:hover {
+            background: linear-gradient(to bottom, #5a6578, #3d4758);
+        }
+         .menu-button:active, .play-button:active:not(:disabled), .news-tab:active {
+            transform: translateY(1px);
+            border-color: #1a202c #718096 #718096 #1a202c;
+        }
+        
+        /* V8 Title Screen */
+        #titleScreen {
+            background-image: url('https://images2.minutemediacdn.com/image/upload/c_crop,x_0,y_105,w_3600,h_2025/c_fill,w_720,ar_16:9,f_auto,q_auto,g_auto/images/ImagnImages/mmsport/152/01k3mcq25n77wkh9qn4s.jpg');
+            background-size: cover;
+            background-position: center;
+        }
+        .title-logo { text-shadow: 2px 2px 0 #000, 4px 4px 0 var(--player-primary, #3b82f6), 0 0 20px rgba(0,0,0,0.8); }
+        .press-start { animation: pulse-fade 2s infinite; text-shadow: 0 0 5px black, 0 0 10px black; }
+        @keyframes pulse-fade { 0%, 100% { opacity: 1; } 50% { opacity: 0.6; } }
+
+
+        /* Core Game Styles (largely unchanged) */
+        .player-theme-bg { background-color: var(--player-primary); }
+        .player-theme-text { color: var(--player-primary); }
+        .player-theme-border { border-color: var(--player-primary); }
+        .cpu-theme-bg { background-color: var(--cpu-primary); }
+        .cpu-theme-text { color: var(--cpu-primary); }
+        .special-teams-button { background: linear-gradient(to bottom, #f59e0b, #b45309); border-color: #fbbf24 #78350f #78350f #fbbf24; }
+        .field-lines { background-image: repeating-linear-gradient(90deg, transparent, transparent calc(10% - 1px), rgba(255, 255, 255, 0.2) calc(10% - 1px), rgba(255, 255, 255, 0.2) 10%); }
+        .key-play { background-color: rgba(16, 185, 129, 0.3); }
+        .team-card { transition: transform 0.2s, box-shadow 0.2s; cursor: pointer; }
+        .team-card:hover { transform: scale(1.05); }
+        .team-card.selected-player { border-color: var(--player-primary); box-shadow: 0 0 15px var(--player-primary); }
+        .team-card.selected-cpu { border-color: var(--cpu-primary); box-shadow: 0 0 15px var(--cpu-primary); }
+        .team-card.disabled { opacity: 0.4; cursor: not-allowed; }
+        
+        /* News Hub Styles */
+        .news-tab.active { background: linear-gradient(to bottom, #10B981, #059669); border-color: #34D399 #047857 #047857 #34D399; }
+        .news-content { border: 1px solid #4B5563; padding: 1rem; border-radius: 0.5rem; background-color: #1F2937; }
+        /* Rankings (Retro ESPN) */
+        .rankings-table { font-family: 'Courier New', Courier, monospace; background-color: #E5E7EB; color: #111827; border-collapse: collapse; width: 100%; }
+        .rankings-table th, .rankings-table td { border: 1px solid #9CA3AF; padding: 4px 8px; }
+        .rankings-table th { background-color: #D1D5DB; }
+        /* Heisman Watch (Modern) */
+        .heisman-card { background-color: #374151; border-left: 5px solid #FBBF24; }
+        /* Recruiting Central (90s Newspaper) */
+        .recruiting-hub { background-color: #F3EFE0; color: #1a1a1a; font-family: 'Times New Roman', Times, serif; border: 2px solid #333; }
+        .recruiting-hub h3 { font-family: 'Playfair Display', serif; border-bottom: 2px solid #333; padding-bottom: 4px; }
+        .recruiting-hub img { filter: grayscale(100%) sepia(30%) contrast(1.1); mix-blend-mode: multiply; opacity: 0.8; }
+    </style>
+</head>
+<body class="bg-gray-900 text-white flex items-center justify-center min-h-screen p-4">
+
+    <!-- V8.1 Title Screen -->
+    <div id="titleScreen" class="absolute inset-0 flex flex-col items-center justify-center transition-opacity duration-500 ease-in-out bg-black">
+        <div class="absolute inset-0 bg-cover bg-center" style="background-image: url('https://images2.minutemediacdn.com/image/upload/c_crop,x_0,y_105,w_3600,h_2025/c_fill,w_1920,ar_16:9,f_auto,q_auto,g_auto/images/ImagnImages/mmsport/152/01k3mcq25n77wkh9qn4s.jpg'); opacity: 0.5;"></div>
+        <div class="relative text-center">
+            <h1 class="font-title text-8xl md:text-9xl text-white title-logo">College Gameday 2K26</h1>
+            <p class="press-start text-2xl text-white mt-12 font-bold uppercase">Press Start to Continue</p>
+        </div>
+    </div>
+
+    <!-- Main Menu Screen -->
+    <div id="mainMenuScreen" class="w-full max-w-2xl mx-auto panel p-8 text-center hidden opacity-0 transition-opacity duration-500">
+        <h1 class="text-6xl font-bold font-display text-green-400 mb-8" style="text-shadow: 2px 2px 4px #000;">Main Menu</h1>
+        <div class="space-y-6">
+            <button id="playNowBtn" class="menu-button w-full text-white font-bold py-4 px-8 rounded-lg text-3xl">Play Now</button>
+            <button id="seasonModeBtn" class="menu-button w-full text-white font-bold py-4 px-8 rounded-lg text-3xl">Season Mode</button>
+        </div>
+    </div>
+    
+    <div id="teamSelectionScreen" class="w-full max-w-7xl mx-auto panel p-6 hidden">
+        <h1 class="text-4xl font-bold font-display text-center text-green-400 mb-2">Select Teams</h1>
+        <p id="selection-prompt" class="text-center text-lg text-yellow-400 mb-4">First, choose your team.</p>
+        <div class="flex justify-around items-start mb-4 bg-black bg-opacity-20 p-4 rounded-lg min-h-[260px]">
+            <div id="player-detail-view" class="w-1/2 text-center invisible"><h2 class="text-2xl font-bold player-theme-text">PLAYER</h2><img id="player-detail-logo" src="" class="h-32 mx-auto mb-2"><h3 id="player-team-name" class="text-xl font-bold"></h3><p id="player-team-ratings" class="text-sm"></p><p id="player-team-info" class="text-xs text-gray-400"></p><p id="player-team-personality" class="text-xs italic text-green-400 mt-1"></p></div>
+            <div id="cpu-detail-view" class="w-1/2 text-center invisible"><h2 class="text-2xl font-bold cpu-theme-text">CPU</h2><img id="cpu-detail-logo" src="" class="h-32 mx-auto mb-2"><h3 id="cpu-team-name" class="text-xl font-bold"></h3><p id="cpu-team-ratings" class="text-sm"></p><p id="cpu-team-info" class="text-xs text-gray-400"></p><p id="cpu-team-personality" class="text-xs italic text-green-400 mt-1"></p></div>
+        </div>
+        <div id="team-grid" class="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 lg:grid-cols-12 gap-3"></div>
+        <div class="text-center mt-6"><button id="startBtn" class="hidden menu-button text-white font-bold py-3 px-8 rounded-lg text-2xl">Start</button></div>
+    </div>
+    
+    <div id="seasonHubScreen" class="w-full max-w-5xl mx-auto panel p-6 hidden">
+        <div class="flex justify-between items-center mb-4 pb-4 border-b-2 border-gray-600">
+            <div class="flex items-center gap-4"><img id="seasonTeamLogo" src="" class="h-16 w-16 object-contain"><h1 id="seasonTeamName" class="text-3xl font-bold font-display"></h1></div>
+            <div>
+                <div id="seasonRecord" class="text-2xl font-bold text-yellow-400 text-right">Record: 0-0</div>
+                <div id="careerRecord" class="text-sm font-bold text-gray-400 text-right">Career: 0-0</div>
+            </div>
+        </div>
+        
+        <div class="mb-4 p-3 bg-gray-800 rounded-lg text-center">
+            <h3 class="text-lg font-bold text-green-400 mb-1">Weekly Headline</h3>
+            <p id="weeklyHeadline" class="text-sm italic"></p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <div class="md:col-span-1">
+                <h2 class="text-2xl font-semibold mb-4 text-center font-display">Season Schedule</h2>
+                <div id="simResult" class="hidden text-center bg-blue-800 p-2 rounded-lg mb-4 font-semibold"></div>
+                <div id="scheduleContainer" class="space-y-3 max-h-[60vh] overflow-y-auto bg-black bg-opacity-20 p-4 rounded-lg"></div>
+            </div>
+
+            <div class="md:col-span-2">
+                 <div class="flex justify-around mb-4 bg-gray-800 p-1 rounded-lg">
+                    <button class="news-tab flex-1 p-2 rounded-md" data-tab="scouting">Scouting</button>
+                    <button class="news-tab flex-1 p-2 rounded-md" data-tab="rankings">Top 25</button>
+                    <button class="news-tab flex-1 p-2 rounded-md" data-tab="heisman">Heisman</button>
+                    <button class="news-tab flex-1 p-2 rounded-md" data-tab="ncaa">NCAA News</button>
+                    <button class="news-tab flex-1 p-2 rounded-md" data-tab="recruiting">Recruiting</button>
+                </div>
+                <div id="newsHubContent" class="max-h-[55vh] overflow-y-auto">
+                    <!-- V8 Scouting Report -->
+                    <div id="scouting-content" class="news-content hidden space-y-3"></div>
+                    <div id="rankings-content" class="news-content hidden"><h3 class="text-xl font-bold text-center mb-2 font-display">Top 25 Rankings</h3><table class="rankings-table"><thead><tr><th>RK</th><th>TEAM</th><th>REC</th><th>OVR</th></tr></thead><tbody id="rankings-table-body"></tbody></table></div>
+                    <div id="heisman-content" class="news-content hidden space-y-3"><h3 class="text-xl font-bold text-center mb-2 font-display">Heisman Watch</h3><div id="heisman-list"></div></div>
+                    <div id="ncaa-content" class="news-content hidden space-y-3"><h3 class="text-xl font-bold text-center mb-2 font-display">Around The NCAA</h3><div id="ncaa-news-list"></div></div>
+                    <div id="recruiting-content" class="news-content hidden recruiting-hub"><h3 class="text-2xl text-center mb-2">Recruiting Central</h3><div class="grid grid-cols-3 gap-4"><div class="col-span-2 space-y-3"><div id="recruiting-top-prospects"></div><div id="recruiting-commitments"></div></div><div class="col-span-1 space-y-3"><img src="https://images.pexels.com/photos/1164923/pexels-photo-1164923.jpeg" class="w-full h-auto object-cover border-2 border-black p-1"><div id="recruiting-feature"></div></div></div></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="text-center mt-6 space-x-4">
+             <button id="leaderboardBtn" class="menu-button text-white font-bold py-2 px-6 rounded-lg text-lg">Leaderboard</button>
+             <button id="exitSeasonBtn" class="menu-button text-white font-bold py-2 px-6 rounded-lg text-lg">Exit to Main Menu</button>
+        </div>
+    </div>
+
+    <!-- Modals (Leaderboard) -->
+    <div id="leaderboardScreen" class="hidden absolute inset-0 bg-black bg-opacity-80 flex items-center justify-center z-50 p-4">
+        <div class="w-full max-w-2xl panel p-6">
+            <h1 class="text-3xl font-bold font-display text-center text-green-400 mb-4">All-Time Coaching Wins</h1>
+            <div class="max-h-[70vh] overflow-y-auto"><table class="w-full text-left"><thead><tr class="bg-gray-800"><th class="p-2">Rank</th><th>Coach</th><th>Wins</th></tr></thead><tbody id="leaderboard-table-body"></tbody></table></div>
+            <div class="text-center mt-6"><button id="closeLeaderboardBtn" class="menu-button text-white font-bold py-2 px-6 rounded-lg">Close</button></div>
+        </div>
+    </div>
+    
+    <!-- Game Screens -->
+    <div id="gameScreen" class="w-full max-w-4xl mx-auto panel p-4 sm:p-6 md:p-8 relative overflow-hidden hidden">
+        <div id="touchdown-banner" class="hidden absolute inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50"><h1 class="text-7xl font-display font-bold text-yellow-300" style="text-shadow: 0 0 20px black;">TOUCHDOWN!</h1></div>
+        <div id="drive-summary" class="hidden absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 bg-black bg-opacity-80 p-4 rounded-lg z-40 text-center shadow-lg"><h2 class="font-bold text-xl text-yellow-400">Drive Summary</h2><p id="drive-summary-text"></p></div>
+        <header class="text-center mb-4 border-b-2 border-gray-600 pb-4">
+            <div class="flex justify-between items-center bg-black bg-opacity-40 rounded-lg p-2 text-xl sm:text-2xl font-bold"><div>QTR: <span id="quarterDisplay">1</span></div><h1 class="text-2xl sm:text-3xl font-bold font-display text-green-400" id="game-title">College Gameday 2K26</h1><div id="clockDisplay">2:00</div></div>
+            <div id="scoreboard" class="text-xl sm:text-2xl font-bold mt-2 bg-black bg-opacity-20 rounded-lg p-2 flex justify-center items-center gap-4">
+                <span id="playerScoreContainer" class="flex items-center gap-2 p-2 rounded-lg bg-gray-800"><img id="playerLogo" src="" class="h-8 w-8 sm:h-10 sm:w-10 object-contain"><span id="playerAbbr" class="font-bold player-theme-text">PLAYER</span>: <span id="playerScore">0</span></span>
+                <span>-</span>
+                <span id="cpuScoreContainer" class="flex items-center gap-2 p-2 rounded-lg bg-gray-800"><span id="cpuAbbr" class="font-bold cpu-theme-text">CPU</span>: <span id="cpuScore">0</span><img id="cpuLogo" src="" class="h-8 w-8 sm:h-10 sm:w-10 object-contain"></span>
+            </div>
+        </header>
+        <main>
+            <div id="gameState" class="bg-gray-800 rounded-lg p-3 text-center mb-4 text-lg sm:text-xl font-semibold space-y-1"><p>Possession: <span id="possession" class="font-bold">Player</span></p><p><span id="down" class="font-bold">1st</span> & <span id="yardsToGo" class="font-bold">10</span></p><p>Ball on the <span id="ballOn" class="font-bold">20</span> yard line</p></div>
+            <div class="my-6"><div class="w-full flex items-center justify-center">
+                <div id="playerEndzone" class="w-[10%] h-16 flex items-center justify-center text-xs font-bold relative player-theme-bg"><span class="transform -rotate-90" style="color: white; text-shadow: 1px 1px 3px rgba(0,0,0,0.8);">PLAYER</span><div class="absolute w-full h-full flex justify-start items-center"><div class="w-1 h-3/5 bg-yellow-400 absolute bottom-1/5 ml-1"></div><div class="w-4 h-1 bg-yellow-400 absolute top-1/5 ml-0"></div></div></div>
+                <div id="field" class="flex-grow bg-green-600 h-16 rounded-sm relative overflow-hidden border-y-2 border-green-800 shadow-inner field-lines"><div class="absolute left-[50%] -ml-2 text-white/90 text-lg font-bold">50</div><div id="ballMarker" class="absolute top-1/2 -mt-3 h-6 w-2 bg-yellow-300 rounded-full border-2 border-black ball-marker" style="left: 20%;"></div><div id="yard-gain-text" class="absolute top-0 h-6 yard-gain-text text-center font-bold opacity-0" style="left: 20%; color: white; text-shadow: 1px 1px 2px black;"></div></div>
+                <div id="cpuEndzone" class="w-[10%] h-16 flex items-center justify-center text-xs font-bold relative cpu-theme-bg"><span class="transform -rotate-90" style="color: white; text-shadow: 1px 1px 3px rgba(0,0,0,0.8);">CPU</span><div class="absolute w-full h-full flex justify-end items-center"><div class="w-1 h-3/5 bg-yellow-400 absolute bottom-1/5 mr-1"></div><div class="w-4 h-1 bg-yellow-400 absolute top-1/5 mr-0"></div></div></div>
+            </div></div>
+            <div id="playerControls" class="text-center"><h2 id="controlsTitle" class="text-xl font-bold mb-3 text-gray-300">Choose Your Play:</h2><div id="buttonContainer" class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-4 gap-3"></div></div>
+            <div id="resultLogContainer" class="mt-6 text-center bg-gray-800 rounded-lg p-3 min-h-[8rem] flex items-center justify-center"><p id="resultLog" class="text-lg italic text-gray-400"></p></div>
+        </main>
+    </div>
+    
+    <div id="postGameScreen" class="hidden absolute inset-0 bg-black bg-opacity-70 flex items-center justify-center z-50">
+        <div class="w-full max-w-lg mx-auto panel p-8 text-center">
+            <h1 id="postGameResult" class="text-5xl font-bold font-display text-yellow-400 mb-4">YOU WIN!</h1>
+            <p id="postGameScore" class="text-3xl mb-8"></p>
+            <button id="postGameBtn" class="menu-button w-full text-white font-bold py-3 px-6 rounded-lg text-2xl">Continue</button>
+        </div>
+    </div>
+
+    <script>
+        // --- DATA ---
+        let TEAMS = []; 
+        const ALL_TIME_COACHES = [ {name: 'John Gagliardi', wins: 489}, {name: 'Joe Paterno', wins: 409}, {name: 'Eddie Robinson', wins: 408}, {name: 'Bobby Bowden', wins: 377}, {name: 'Bear Bryant', wins: 323}, {name: 'Pop Warner', wins: 319}, {name: 'Amos Alonzo Stagg', wins: 314}, {name: 'Nick Saban', wins: 297}, {name: 'Frank Beamer', wins: 280}, {name: 'Mack Brown', wins: 276}, {name: 'LaVell Edwards', wins: 257}, {name: 'Tom Osborne', wins: 255}, {name: 'Lou Holtz', wins: 249}, {name: 'Woody Hayes', wins: 238}, {name: 'Bo Schembechler', wins: 234}, {name: 'Hayden Fry', wins: 232}, {name: 'Steve Spurrier', wins: 228}, {name: 'Bill Snyder', wins: 215}, {name: 'Vince Dooley', wins: 201}, {name: 'Kirk Ferentz', wins: 196} ];
+        const BOWL_NAMES = ['Rose Bowl', 'Sugar Bowl', 'Orange Bowl', 'Cotton Bowl', 'Fiesta Bowl', 'Alamo Bowl', 'Peach Bowl'];
+        const FIRST_NAMES = ["Jake", "Caleb", "Michael", "John", "David", "Chris", "Quinn", "Travis", "Bo", "Jordan"];
+        const LAST_NAMES = ["Miller", "Williams", "Smith", "Johnson", "Davis", "White", "Ewers", "Hunter", "Nix", "Harrison"];
+        const POSITIONS = ["QB", "RB", "WR"];
+        const RECRUITING_HOTBEDS = [ {region: "Texas", story: "Once again, the state of Texas is proving to be the most fertile ground for high school talent, with 28 of the top 100 prospects hailing from the Lone Star State."}, {region: "Florida", story: "The Sunshine State's speed is on full display this year, with a record number of 4 and 5-star defensive backs and wide receivers turning heads."}, {region: "California", story: "Southern California continues to be a quarterback factory, producing three of the top five QB prospects in this year's class."}, {region: "Midwest", story: "It's all about the trenches in the Midwest. Ohio, Pennsylvania, and Michigan are loaded with massive offensive and defensive linemen."} ];
+        
+        // --- DOM Elements ---
+        const mainMenuScreen = document.getElementById('mainMenuScreen'), teamSelectionScreen = document.getElementById('teamSelectionScreen'), seasonHubScreen = document.getElementById('seasonHubScreen'), gameScreen = document.getElementById('gameScreen'), postGameScreen = document.getElementById('postGameScreen'), leaderboardScreen = document.getElementById('leaderboardScreen'), titleScreen = document.getElementById('titleScreen');
+        const playNowBtn = document.getElementById('playNowBtn'), seasonModeBtn = document.getElementById('seasonModeBtn'), teamGrid = document.getElementById('team-grid'), selectionPrompt = document.getElementById('selection-prompt'), startBtn = document.getElementById('startBtn');
+        const seasonTeamLogo = document.getElementById('seasonTeamLogo'), seasonTeamName = document.getElementById('seasonTeamName'), seasonRecordEl = document.getElementById('seasonRecord'), scheduleContainer = document.getElementById('scheduleContainer'), exitSeasonBtn = document.getElementById('exitSeasonBtn'), simResultEl = document.getElementById('simResult'), leaderboardBtn = document.getElementById('leaderboardBtn'), careerRecordEl = document.getElementById('careerRecord'), weeklyHeadlineEl = document.getElementById('weeklyHeadline');
+        const newsTabs = document.querySelectorAll('.news-tab'), newsHubContent = document.getElementById('newsHubContent'), rankingsContent = document.getElementById('rankings-content'), heismanContent = document.getElementById('heisman-content'), ncaaContent = document.getElementById('ncaa-content'), recruitingContent = document.getElementById('recruiting-content'), scoutingContent = document.getElementById('scouting-content');
+        const playerDetailView = document.getElementById('player-detail-view'), cpuDetailView = document.getElementById('cpu-detail-view'), playerDetailLogo = document.getElementById('player-detail-logo'), cpuDetailLogo = document.getElementById('cpu-detail-logo'), playerTeamName = document.getElementById('player-team-name'), cpuTeamName = document.getElementById('cpu-team-name'), playerTeamRatings = document.getElementById('player-team-ratings'), cpuTeamRatings = document.getElementById('cpu-team-ratings'), playerTeamInfo = document.getElementById('player-team-info'), cpuTeamInfo = document.getElementById('cpu-team-info'), playerTeamPersonality = document.getElementById('player-team-personality'), cpuTeamPersonality = document.getElementById('cpu-team-personality');
+        const leaderboardTableBody = document.getElementById('leaderboard-table-body'), closeLeaderboardBtn = document.getElementById('closeLeaderboardBtn');
+        const gameTitleEl = document.getElementById('game-title');
+        const quarterDisplay = document.getElementById('quarterDisplay'), clockDisplay = document.getElementById('clockDisplay'), playerLogoEl = document.getElementById('playerLogo'), cpuLogoEl = document.getElementById('cpuLogo'), playerScoreEl = document.getElementById('playerScore'), cpuScoreEl = document.getElementById('cpuScore'), playerScoreContainer = document.getElementById('playerScoreContainer'), cpuScoreContainer = document.getElementById('cpuScoreContainer'), possessionEl = document.getElementById('possession'), downEl = document.getElementById('down'), yardsToGoEl = document.getElementById('yardsToGo'), ballOnEl = document.getElementById('ballOn'), ballMarkerEl = document.getElementById('ballMarker'), controlsTitleEl = document.getElementById('controlsTitle'), buttonContainerEl = document.getElementById('buttonContainer'), resultLogContainer = document.getElementById('resultLogContainer'), resultLogEl = document.getElementById('resultLog'), touchdownBanner = document.getElementById('touchdown-banner'), yardGainText = document.getElementById('yard-gain-text');
+        const postGameResult = document.getElementById('postGameResult'), postGameScore = document.getElementById('postGameScore'), postGameBtn = document.getElementById('postGameBtn'), playerAbbr = document.getElementById('playerAbbr'), cpuAbbr = document.getElementById('cpuAbbr'), playerEndzone = document.getElementById('playerEndzone'), cpuEndzone = document.getElementById('cpuEndzone');
+        const driveSummaryEl = document.getElementById('drive-summary'), driveSummaryTextEl = document.getElementById('drive-summary-text');
+
+        // --- Game State Variables ---
+        let currentDown, yardsToGo, ballOn, playerScore, cpuScore, possession, playerTeam, cpuTeam, gameMode;
+        let gameQuarter, gameClock, startsSecondHalf, isOvertime;
+        let careerRecord = { name: "Player", wins: 0, losses: 0 };
+        let seasonRecord = { wins: 0, losses: 0 }, currentWeek = 1, seasonSchedule = [], leagueRecords = {};
+        let driveStats = { plays: 0, startYard: 0, startTime: 0, startQuarter: 0 };
+        let playedWeek = null;
+
+        const plays = { offense: ['HB Dive', 'Outside Zone', 'Draw Play', 'Screen Pass', 'Slant Pass', 'Play Action', 'Four Verticals'], defense: ['Cover 2 Zone', 'Cover 3 Zone', 'Cover 4 Zone', 'Man-to-Man', 'Run Blitz', 'Edge Contain', 'All-Out Blitz'], offenseSpecial: ['Punt', 'Field Goal'], defenseSpecial: ['Punt Return', 'FG Block'] };
+        const outcomes = { 'HB Dive': { 'All-Out Blitz': {min: 5, max: 10}, 'Man-to-Man': {min: 2, max: 4}, 'Cover 3 Zone': {min: 2, max: 4}, 'Run Blitz': {min: 0, max: 1}, 'Cover 2 Zone': {min: 0, max: 1}, 'Edge Contain': {min: 2, max: 4}, 'Cover 4 Zone': {min: 1, max: 3} }, 'Outside Zone': { 'Run Blitz': {min: 8, max: 15}, 'Man-to-Man': {min: 8, max: 15}, 'All-Out Blitz': {min: 3, max: 6}, 'Cover 2 Zone': {min: 0, max: 2}, 'Cover 3 Zone': {min: 0, max: 2}, 'Edge Contain': {min: -2, max: 1}, 'Cover 4 Zone': {min: 1, max: 3} }, 'Draw Play': { 'All-Out Blitz': {min: 8, max: 15}, 'Edge Contain': {min: 8, max: 15}, 'Run Blitz': {min: 0, max: 2}, 'Cover 2 Zone': {min: 0, max: 2}, 'Cover 3 Zone': {min: 0, max: 2}, 'Cover 4 Zone': {min: 0, max: 2}, 'Man-to-Man': {min: 3, max: 6} }, 'Screen Pass': { 'All-Out Blitz': {min: 15, max: 25}, 'Man-to-Man': {min: 4, max: 8}, 'Cover 2 Zone': {min: 0, max: 3, int: 0.15}, 'Cover 3 Zone': {min: 0, max: 3, int: 0.15}, 'Run Blitz': {min: 0, max: 3, int: 0.15}, 'Edge Contain': {min: 2, max: 5}, 'Cover 4 Zone': {min: 0, max: 2, int: 0.10} }, 'Slant Pass': { 'Cover 3 Zone': {min: 10, max: 18}, 'Run Blitz': {min: 10, max: 18}, 'Cover 2 Zone': {min: 5, max: 9}, 'Man-to-Man': {min: 0, max: 3}, 'All-Out Blitz': {sack: -7}, 'Edge Contain': {min: 8, max: 15}, 'Cover 4 Zone': {min: 4, max: 8} }, 'Play Action': { 'Run Blitz': {min: 25, max: 40}, 'Man-to-Man': {min: 25, max: 40}, 'All-Out Blitz': { fiftyFifty: {sackMin: -8, sackMax: -12} }, 'Cover 2 Zone': {min: 0, max: 0, int: 0.20}, 'Cover 3 Zone': {min: 0, max: 0, int: 0.20}, 'Edge Contain': {min: 15, max: 30}, 'Cover 4 Zone': {min: 0, max: 0, int: 0.10} }, 'Four Verticals': { 'Man-to-Man': {min: 30, max: 50}, 'Run Blitz': {min: 30, max: 50}, 'Cover 4 Zone': {min: 0, max: 0, int: 0.30}, 'Cover 2 Zone': {min: 0, max: 0, int: 0.30}, 'Cover 3 Zone': {min: 10, max: 25}, 'All-Out Blitz': { fiftyFifty: {sackMin: -9, sackMax: -14} }, 'Edge Contain': {min: 20, max: 40} } };
+        
+        const randomFrom = (arr) => arr[Math.floor(Math.random() * arr.length)];
+
+        function populateTeamData() {
+            const teamData = [
+                { name: 'Alabama', abbr: 'BAMA', city: 'Tuscaloosa', state: 'AL', conference: 'SEC', off: 98, def: 95, primary_hex: '#9E1B32', secondary_hex: '#FFFFFF', personality: '+5% on Running Plays', personality_key: 'run_boost' },
+                { name: 'Arizona State', abbr: 'ASU', city: 'Tempe', state: 'AZ', conference: 'Big 12', off: 82, def: 80, primary_hex: '#8C1D40', secondary_hex: '#FFC627', personality: 'Heat Acclimated', personality_key: 'stamina' },
+                { name: 'BYU', abbr: 'BYU', city: 'Provo', state: 'UT', conference: 'Big 12', off: 85, def: 84, primary_hex: '#002E5D', secondary_hex: '#FFFFFF', personality: 'Calm Under Pressure', personality_key: 'no_turnovers' },
+                { name: 'Cincinnati', abbr: 'CIN', city: 'Cincinnati', state: 'OH', conference: 'Big 12', off: 86, def: 87, primary_hex: '#000000', secondary_hex: '#E00122', personality: 'Tough Defense', personality_key: 'def_boost' },
+                { name: 'Georgia', abbr: 'UGA', city: 'Athens', state: 'GA', conference: 'SEC', off: 99, def: 98, primary_hex: '#BA0C2F', secondary_hex: '#000000', personality: 'Dominant D-Line', personality_key: 'run_stop' },
+                { name: 'Georgia Tech', abbr: 'GT', city: 'Atlanta', state: 'GA', conference: 'ACC', off: 80, def: 81, primary_hex: '#B3A369', secondary_hex: '#00244D', personality: 'Option Threat', personality_key: 'run_boost' },
+                { name: 'Illinois', abbr: 'ILL', city: 'Champaign', state: 'IL', conference: 'Big Ten', off: 81, def: 85, primary_hex: '#13294B', secondary_hex: '#E84A27', personality: 'Strong Secondary', personality_key: 'pass_def_boost' },
+                { name: 'Indiana', abbr: 'IND', city: 'Bloomington', state: 'IN', conference: 'Big Ten', off: 93, def: 95, primary_hex: '#990000', secondary_hex: '#EEEDEB', personality: 'Grit', personality_key: 'stamina' },
+                { name: 'Louisville', abbr: 'LOU', city: 'Louisville', state: 'KY', conference: 'ACC', off: 87, def: 85, primary_hex: '#AD0000', secondary_hex: '#000000', personality: 'Fast-Paced Offense', personality_key: 'big_gain_chance' },
+                { name: 'LSU', abbr: 'LSU', city: 'Baton Rouge', state: 'LA', conference: 'SEC', off: 96, def: 88, primary_hex: '#461D7C', secondary_hex: '#FDD023', personality: 'Electric Offense', personality_key: 'pass_boost' },
+                { name: 'Miami (FL)', abbr: 'MIA', city: 'Coral Gables', state: 'FL', conference: 'ACC', off: 88, def: 89, primary_hex: '#005030', secondary_hex: '#F47321', personality: 'Turnover Chain', personality_key: 'int_chance' },
+                { name: 'Michigan', abbr: 'MICH', city: 'Ann Arbor', state: 'MI', conference: 'Big Ten', off: 97, def: 97, primary_hex: '#00274C', secondary_hex: '#FFCB05', personality: 'Smashmouth Football', personality_key: 'run_boost' },
+                { name: 'Missouri', abbr: 'MIZ', city: 'Columbia', state: 'MO', conference: 'SEC', off: 90, def: 86, primary_hex: '#000000', secondary_hex: '#F1B82D', personality: 'Air Raid', personality_key: 'pass_boost' },
+                { name: 'Ole Miss', abbr: 'MISS', city: 'Oxford', state: 'MS', conference: 'SEC', off: 93, def: 84, primary_hex: '#CE1126', secondary_hex: '#002147', personality: 'Up-Tempo', personality_key: 'big_gain_chance' },
+                { name: 'Notre Dame', abbr: 'ND', city: 'South Bend', state: 'IN', conference: 'Ind.', off: 92, def: 91, primary_hex: '#0C2340', secondary_hex: '#AE9142', personality: 'Tradition of Excellence', personality_key: 'balanced' },
+                { name: 'Ohio State', abbr: 'OSU', city: 'Columbus', state: 'OH', conference: 'Big Ten', off: 98, def: 93, primary_hex: '#BB0000', secondary_hex: '#666666', personality: 'WR Factory', personality_key: 'pass_boost' },
+                { name: 'Oklahoma', abbr: 'OKLA', city: 'Norman', state: 'OK', conference: 'SEC', off: 91, def: 87, primary_hex: '#841617', secondary_hex: '#FDF9D8', personality: 'Sooner Magic', personality_key: 'big_gain_chance' },
+                { name: 'Oregon', abbr: 'ORE', city: 'Eugene', state: 'OR', conference: 'Big Ten', off: 95, def: 90, primary_hex: '#154733', secondary_hex: '#FEE123', personality: 'High-Octane Offense', personality_key: 'big_gain_chance' },
+                { name: 'South Florida', abbr: 'USF', city: 'Tampa', state: 'FL', conference: 'AAC', off: 79, def: 75, primary_hex: '#006747', secondary_hex: '#CFC493', personality: 'Underdog Spirit', personality_key: 'stamina' },
+                { name: 'Tennessee', abbr: 'TENN', city: 'Knoxville', state: 'TN', conference: 'SEC', off: 89, def: 88, primary_hex: '#FF8200', secondary_hex: '#FFFFFF', personality: 'Home Field Advantage', personality_key: 'balanced' },
+                { name: 'Texas', abbr: 'TEX', city: 'Austin', state: 'TX', conference: 'SEC', off: 94, def: 92, primary_hex: '#BF5700', secondary_hex: '#333F48', personality: 'Deep Ball Threat', personality_key: 'pass_boost' },
+                { name: 'Texas A&M', abbr: 'A&M', city: 'College Station', state: 'TX', conference: 'SEC', off: 87, def: 90, primary_hex: '#500000', secondary_hex: '#FFFFFF', personality: '12th Man', personality_key: 'def_boost' },
+                { name: 'Texas Tech', abbr: 'TTU', city: 'Lubbock', state: 'TX', conference: 'Big 12', off: 88, def: 78, primary_hex: '#CC0000', secondary_hex: '#000000', personality: 'Air Raid Offense', personality_key: 'pass_boost' },
+                { name: 'Vanderbilt', abbr: 'VAND', city: 'Nashville', state: 'TN', conference: 'SEC', off: 75, def: 74, primary_hex: '#000000', secondary_hex: '#A8996E', personality: 'Smart Plays', personality_key: 'no_turnovers' },
+            ];
+            TEAMS = teamData.map(team => ({...team, ovr: Math.round((team.off + team.def) / 2), logo: `https://a.espncdn.com/i/teamlogos/ncaa/500/${getEspnId(team.name)}.png` }));
+            TEAMS.find(t => t.name === 'South Florida').logo = 'https://a.espncdn.com/guid/ffff063f-c8a9-7bd0-d414-93464f5b4ce0/logos/primary_logo_on_primary_color.png';
+        }
+        function getEspnId(name) {
+             const map = { 'Alabama': 333, 'Arizona State': 9, 'BYU': 252, 'Cincinnati': 2132, 'Georgia': 61, 'Georgia Tech': 59, 'Illinois': 356, 'Indiana': 84, 'Louisville': 97, 'LSU': 99, 'Miami (FL)': 2390, 'Michigan': 130, 'Missouri': 142, 'Ole Miss': 145, 'Notre Dame': 87, 'Ohio State': 194, 'Oklahoma': 201, 'Oregon': 2483, 'South Florida': 58, 'Tennessee': 2633, 'Texas': 251, 'Texas A&M': 245, 'Texas Tech': 2641, 'Vanderbilt': 238 };
+             return map[name] || 0;
+        }
+        
+        function setupMainMenu() {
+            mainMenuScreen.classList.add('hidden');
+            mainMenuScreen.classList.remove('opacity-0');
+            [teamSelectionScreen, seasonHubScreen, gameScreen, postGameScreen, leaderboardScreen].forEach(s => s.classList.add('hidden'));
+        }
+        
+        function switchScreen(screenToShow) {
+            [titleScreen, mainMenuScreen, teamSelectionScreen, seasonHubScreen, gameScreen, postGameScreen, leaderboardScreen].forEach(s => s.classList.add('hidden'));
+            screenToShow.classList.remove('hidden');
+        }
+
+        function init() {
+            renderTeamSelection();
+            
+            titleScreen.addEventListener('click', () => {
+                titleScreen.classList.add('opacity-0');
+                mainMenuScreen.classList.remove('hidden');
+                setTimeout(() => {
+                    titleScreen.classList.add('hidden');
+                    mainMenuScreen.classList.remove('opacity-0');
+                }, 500);
+            }, { once: true });
+
+            leaderboardBtn.onclick = () => { renderLeaderboard(); leaderboardScreen.classList.remove('hidden'); };
+            closeLeaderboardBtn.onclick = () => { leaderboardScreen.classList.add('hidden'); };
+            newsTabs.forEach(tab => tab.addEventListener('click', (e) => {
+                newsTabs.forEach(t => t.classList.remove('active'));
+                e.target.classList.add('active');
+                const tabName = e.target.dataset.tab;
+                document.querySelectorAll('.news-content').forEach(c => c.classList.add('hidden'));
+                document.getElementById(`${tabName}-content`).classList.remove('hidden');
+            }));
+        }
+
+        playNowBtn.onclick = () => {
+            gameMode = 'Play Now';
+            switchScreen(teamSelectionScreen);
+            resetTeamSelection();
+            selectionPrompt.textContent = 'First, choose your team. Then, select your opponent.';
+            startBtn.textContent = 'Start Game';
+        };
+        seasonModeBtn.onclick = () => {
+            gameMode = 'Season Mode';
+            switchScreen(teamSelectionScreen);
+            resetTeamSelection();
+            selectionPrompt.textContent = 'Choose your team for the season.';
+            startBtn.textContent = 'Start Season';
+        };
+        exitSeasonBtn.onclick = () => {
+             titleScreen.classList.remove('hidden', 'opacity-0');
+             mainMenuScreen.classList.add('hidden', 'opacity-0');
+             seasonHubScreen.classList.add('hidden');
+        };
+
+        function resetTeamSelection() {
+             playerTeam = null; cpuTeam = null;
+             document.querySelectorAll('.team-card').forEach(card => card.classList.remove('selected-player', 'selected-cpu', 'disabled'));
+             startBtn.classList.add('hidden');
+             playerDetailView.classList.add('invisible');
+             cpuDetailView.classList.add('invisible');
+             document.documentElement.style.setProperty('--player-primary', '#3b82f6');
+             document.documentElement.style.setProperty('--cpu-primary', '#ef4444');
+             selectionPrompt.textContent = 'First, choose your team.';
+        }
+
+        function renderTeamSelection() {
+            teamGrid.innerHTML = '';
+            TEAMS.forEach(team => {
+                const card = document.createElement('div');
+                card.className = 'team-card bg-gray-800 p-2 rounded-lg border-2 border-transparent flex flex-col items-center justify-center';
+                card.dataset.teamName = team.name;
+                card.innerHTML = `<img src="${team.logo}" class="h-12 w-12 object-contain"><span class="text-[10px] text-center mt-1">${team.name}</span>`;
+                card.addEventListener('click', handleTeamSelection);
+                teamGrid.appendChild(card);
+            });
+        }
+
+        function handleTeamSelection(e) {
+            const selectedCard = e.currentTarget;
+            const teamName = selectedCard.dataset.teamName;
+            const team = TEAMS.find(t => t.name === teamName);
+
+            if (playerTeam && teamName === playerTeam.name) {
+                resetTeamSelection();
+                return;
+            }
+
+            if (cpuTeam && teamName === cpuTeam.name) {
+                const cpuCard = teamGrid.querySelector(`[data-team-name="${cpuTeam.name}"]`);
+                if (cpuCard) cpuCard.classList.remove('selected-cpu', 'disabled');
+                
+                cpuTeam = null;
+                cpuDetailView.classList.add('invisible');
+                startBtn.classList.add('hidden');
+                selectionPrompt.textContent = `You are ${playerTeam.name}. Now, select your opponent.`;
+                document.querySelectorAll('.team-card').forEach(card => {
+                    if(card.dataset.teamName !== playerTeam.name) card.classList.remove('disabled');
+                });
+                return;
+            }
+
+            if (selectedCard.classList.contains('disabled')) return;
+
+            if (!playerTeam) {
+                playerTeam = team;
+                updateTeamDetailView('player', team);
+                selectedCard.classList.add('selected-player', 'disabled');
+                document.documentElement.style.setProperty('--player-primary', team.primary_hex);
+                document.documentElement.style.setProperty('--player-secondary', team.secondary_hex);
+                if (gameMode === 'Play Now') {
+                    selectionPrompt.textContent = `You are ${playerTeam.name}. Now, select your opponent.`;
+                } else {
+                    selectionPrompt.textContent = `You are the ${playerTeam.name}.`;
+                    startBtn.classList.remove('hidden');
+                }
+                return;
+            }
+            
+            if (!cpuTeam && gameMode === 'Play Now') {
+                cpuTeam = team;
+                updateTeamDetailView('cpu', team);
+                selectedCard.classList.add('selected-cpu', 'disabled');
+                document.documentElement.style.setProperty('--cpu-primary', team.primary_hex);
+                document.documentElement.style.setProperty('--cpu-secondary', team.secondary_hex);
+                selectionPrompt.textContent = `Matchup Set: ${playerTeam.name} vs. ${cpuTeam.name}`;
+                startBtn.classList.remove('hidden');
+                document.querySelectorAll('.team-card').forEach(card => {
+                    if(!card.classList.contains('selected-player') && !card.classList.contains('selected-cpu')) card.classList.add('disabled');
+                });
+            }
+        }
+        
+        function updateTeamDetailView(type, team) {
+            const detailView = type === 'player' ? playerDetailView : cpuDetailView;
+            detailView.querySelector('h3').textContent = team.name;
+            detailView.querySelector('img').src = team.logo;
+            detailView.querySelector('p:nth-of-type(1)').innerHTML = `OVR: ${team.ovr} | OFF: ${team.off} | DEF: ${team.def}`;
+            detailView.querySelector('p:nth-of-type(2)').textContent = `${team.city}, ${team.state} | ${team.conference}`;
+            detailView.querySelector('p:nth-of-type(3)').textContent = `Bonus: ${team.personality}`;
+            detailView.classList.remove('invisible');
+        }
+
+        startBtn.addEventListener('click', () => {
+            if (gameMode === 'Play Now') {
+                switchScreen(gameScreen);
+                startGame();
+            } else {
+                switchScreen(seasonHubScreen);
+                startSeason();
+            }
+        });
+
+        function startSeason() {
+            currentWeek = 1;
+            seasonRecord = { wins: 0, losses: 0 };
+            TEAMS.forEach(t => leagueRecords[t.name] = { wins: 0, losses: 0 });
+            generateSeasonSchedule();
+            updateWeeklyNews();
+            renderSeasonHub();
+        }
+
+        function startNewSeason() {
+            postGameScreen.classList.add('hidden');
+            startSeason();
+        }
+        
+        function renderSeasonHub() {
+            seasonTeamLogo.src = playerTeam.logo;
+            seasonTeamName.textContent = playerTeam.name;
+            seasonRecordEl.textContent = `Record: ${seasonRecord.wins}-${seasonRecord.losses}`;
+            careerRecordEl.textContent = `Career: ${careerRecord.wins}-${careerRecord.losses}`;
+            scheduleContainer.innerHTML = '';
+
+            const isEndOfRegularSeason = currentWeek > 12;
+            const isBowlEligible = seasonRecord.wins >= 6;
+
+            if (isEndOfRegularSeason) {
+                if(isBowlEligible && !seasonSchedule.find(g => g.bowlGame)) {
+                     const bowlName = randomFrom(BOWL_NAMES);
+                     const opponent = randomFrom(TEAMS.filter(t => t.ovr > 90 && t.name !== playerTeam.name));
+                     const game = { week: 'BOWL', opponent, result: null, score: null, bowlGame: true, bowlName: bowlName };
+                     seasonSchedule.push(game);
+                } else {
+                     scheduleContainer.innerHTML = `<div class="text-center text-xl font-bold py-8">Season Complete! <br> Final Record: ${seasonRecord.wins}-${seasonRecord.losses}</div><button class="menu-button w-full bg-green-600" onclick="startNewSeason()">Start New Season</button>`;
+                     return;
+                }
+            }
+
+            seasonSchedule.forEach(game => {
+                const gameEl = document.createElement('div'); gameEl.className = 'bg-gray-700 p-3 rounded-lg flex justify-between items-center';
+                let content;
+                if (game.result) {
+                    const resultColor = game.result === 'W' ? 'text-green-400' : 'text-red-400';
+                    const gameName = game.bowlGame ? game.bowlName : `Week ${game.week}`;
+                    content = `<span>${gameName} vs. ${game.opponent.name}</span><span class="font-bold ${resultColor}">${game.result} ${game.score}</span>`;
+                } else {
+                    gameEl.classList.add('border-2', 'player-theme-border');
+                    const gameName = game.bowlGame ? game.bowlName : `Next Game: Week ${game.week}`;
+                    const weekIdentifier = typeof game.week === 'string' ? `'${game.week}'` : game.week;
+                    content = `<span class="font-bold">${gameName} vs. ${game.opponent.name}</span><div><button class="menu-button bg-green-600 hover:bg-green-700 font-bold py-2 px-4 rounded text-sm" onclick="startSeasonGame(${weekIdentifier})">Play</button><button class="menu-button bg-blue-600 hover:bg-blue-700 font-bold py-2 px-4 rounded text-sm ml-2" onclick="simulateSeasonGameWrapper(${weekIdentifier})">Sim</button></div>`;
+                }
+                gameEl.innerHTML = content;
+                scheduleContainer.appendChild(gameEl);
+            });
+        }
+        
+        function startSeasonGame(week) {
+            playedWeek = week;
+            const game = seasonSchedule.find(g => g.week === week);
+            cpuTeam = game.opponent;
+            gameTitleEl.textContent = game.bowlName || "College Gameday 2K26";
+            switchScreen(gameScreen);
+            startGame();
+        }
+
+        function simulateSeasonGameWrapper(week) {
+            const game = seasonSchedule.find(g => g.week === week);
+            const {playerScore, cpuScore} = simulateSingleGame(playerTeam, game.opponent);
+            updateGameResult(game, playerScore, cpuScore);
+            simResultEl.textContent = `Simulated Result (${game.bowlName || 'Week ' + game.week}): You ${game.result === 'W' ? 'WON' : 'LOST'} ${playerScore}-${cpuScore}`;
+            simResultEl.classList.remove('hidden');
+            setTimeout(() => simResultEl.classList.add('hidden'), 4000);
+            
+            if (!game.bowlGame) { currentWeek++; updateWeeklyNews(); }
+            renderSeasonHub();
+        }
+        
+        function simulateSingleGame(team1, team2) {
+            const score1 = Math.floor(Math.random() * (team1.ovr / 2) + (team1.off / 4));
+            const score2 = Math.floor(Math.random() * (team2.ovr / 2) + (team2.off / 4));
+            return { playerScore: Math.round(score1/7)*7 + Math.round((score1%7)/3)*3, cpuScore: Math.round(score2/7)*7 + Math.round((score2%7)/3)*3 };
+        }
+        
+        function updateGameResult(game, pScore, cScore) {
+            game.score = `${pScore}-${cScore}`;
+            const playerWon = pScore >= cScore;
+            
+            if (playerWon) {
+                game.result = 'W';
+                seasonRecord.wins++;
+                careerRecord.wins++;
+            } else {
+                game.result = 'L';
+                seasonRecord.losses++;
+                careerRecord.losses++;
+            }
+
+            if(!game.bowlGame) {
+                const winner = playerWon ? playerTeam.name : game.opponent.name;
+                const loser = !playerWon ? playerTeam.name : game.opponent.name;
+                leagueRecords[winner].wins++;
+                leagueRecords[loser].losses++;
+            }
+        }
+
+        function simulateLeagueWeek() {
+            const headlines = [];
+            const teamsToSim = TEAMS.filter(t => t.name !== playerTeam.name);
+            const playerOpponent = seasonSchedule.find(g => g.week === currentWeek)?.opponent;
+            const otherTeams = teamsToSim.filter(t => t.name !== playerOpponent?.name);
+            
+            for (let i = 0; i < otherTeams.length; i += 2) {
+                if(otherTeams[i+1]) {
+                    const teamA = otherTeams[i]; const teamB = otherTeams[i+1];
+                    const {playerScore: pScore, cpuScore: cScore} = simulateSingleGame(teamA, teamB);
+                    const winner = pScore >= cScore ? teamA : teamB;
+                    const loser = pScore < cScore ? teamA : teamB;
+                    leagueRecords[winner.name].wins++; leagueRecords[loser.name].losses++;
+                    if (loser.ovr > winner.ovr + 5) { headlines.push(`Upset Alert! ${winner.name} stuns ${loser.name} ${Math.max(pScore,cScore)}-${Math.min(pScore,cScore)}!`); }
+                    else if (Math.abs(pScore - cScore) <= 3) { headlines.push(`Down to the wire! ${winner.name} edges ${loser.name} in a ${Math.max(pScore,cScore)}-${Math.min(pScore,cScore)} thriller.`);}
+                }
+            }
+            sessionStorage.setItem('weeklyHeadlines', JSON.stringify(headlines));
+            weeklyHeadlineEl.textContent = headlines[0] || "A quiet week in the NCAA as top teams hold serve.";
+        }
+        
+        function renderLeaderboard() {
+            const combined = [...ALL_TIME_COACHES, careerRecord];
+            combined.sort((a,b) => b.wins - a.wins);
+            leaderboardTableBody.innerHTML = '';
+            combined.forEach((coach, index) => {
+                const row = document.createElement('tr');
+                row.className = 'border-b border-gray-700 hover:bg-gray-700';
+                if(coach.name === "Player") row.className += ' player-theme-bg';
+                row.innerHTML = `<td class="p-2">${index+1}</td><td>${coach.name}</td><td>${coach.wins}</td>`;
+                leaderboardTableBody.appendChild(row);
+            });
+        }
+        
+        function generateSeasonSchedule() {
+            seasonSchedule = [];
+            let opponents = TEAMS.filter(t => t.name !== playerTeam.name);
+            for (let i = opponents.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [opponents[i], opponents[j]] = [opponents[j], opponents[i]]; }
+            for (let i = 1; i <= 12; i++) seasonSchedule.push({ week: i, opponent: opponents[(i-1) % opponents.length], result: null, score: null });
+        }
+
+        function updateWeeklyNews() {
+            simulateLeagueWeek();
+            renderScoutingReport();
+            renderRankings();
+            renderHeismanWatch();
+            renderNCAANews();
+            renderRecruitingCentral();
+            newsTabs.forEach(t => t.classList.remove('active'));
+            document.querySelector('.news-tab[data-tab="scouting"]').classList.add('active');
+            document.querySelectorAll('.news-content').forEach(c => c.classList.add('hidden'));
+            scoutingContent.classList.remove('hidden');
+        }
+        
+        function renderScoutingReport() {
+            const nextGame = seasonSchedule.find(g => !g.result);
+            if(!nextGame) {
+                scoutingContent.innerHTML = `<h3 class="text-xl font-bold text-center mb-2 font-display">Off-Season</h3><p class="text-center">Enjoy the off-season, coach!</p>`;
+                return;
+            }
+            const opponent = nextGame.opponent;
+            const record = leagueRecords[opponent.name];
+            const strength = {
+                run_boost: 'Strength: Power Running Game',
+                pass_boost: 'Strength: Elite Passing Offense',
+                def_boost: 'Strength: Shutdown Defense',
+                int_chance: 'Strength: Opportunistic Secondary',
+                big_gain_chance: 'Strength: Explosive Plays'
+            }[opponent.personality_key] || 'Strength: Balanced Attack';
+
+            const summary = `The ${opponent.name} come into this week with a ${record.wins}-${record.losses} record. ${ opponent.off > opponent.def + 5 ? 'They rely on their high-powered offense to outscore opponents, but their defense can be suspect.' : opponent.def > opponent.off + 5 ? 'Their defense is their calling card, a tough, physical unit that keeps them in every game.' : 'They are a well-balanced team with few glaring weaknesses.'} Key to victory will be ${ opponent.personality_key === 'run_boost' ? 'stacking the box to stop the run.' : opponent.personality_key === 'pass_boost' ? 'getting pressure on the quarterback and disrupting their rhythm.' : 'playing disciplined, mistake-free football.' }`;
+            
+            scoutingContent.innerHTML = `
+                <div class="text-center">
+                    <img src="${opponent.logo}" class="h-20 mx-auto mb-2">
+                    <h3 class="text-2xl font-bold font-display">${opponent.name} (${record.wins}-${record.losses})</h3>
+                    <p class="text-yellow-400 font-semibold">${strength}</p>
+                </div>
+                <p class="mt-4 text-sm">${summary}</p>
+            `;
+        }
+
+        function renderRankings() {
+            const rankingsTableBody = document.getElementById('rankings-table-body');
+            const sortedTeams = [...TEAMS].sort((a,b) => {
+                const recA = leagueRecords[a.name];
+                const recB = leagueRecords[b.name];
+                if (recB.wins !== recA.wins) return recB.wins - recA.wins;
+                return b.ovr - a.ovr;
+            });
+            rankingsTableBody.innerHTML = '';
+            sortedTeams.slice(0, 25).forEach((team, index) => {
+                const record = leagueRecords[team.name];
+                const row = document.createElement('tr');
+                if(team.name === playerTeam.name) row.style.backgroundColor = 'rgba(255, 255, 0, 0.3)';
+                row.innerHTML = `<td>${index + 1}</td><td class="flex items-center gap-2"><img src="${team.logo}" class="h-5 w-5">${team.abbr}</td><td>${record.wins}-${record.losses}</td><td>${team.ovr}</td>`;
+                rankingsTableBody.appendChild(row);
+            });
+        }
+        
+        function renderHeismanWatch() {
+            const heismanList = document.getElementById('heisman-list');
+            heismanList.innerHTML = '';
+            for(let i=0; i < 5; i++) {
+                const player = { name: `${randomFrom(FIRST_NAMES)} ${randomFrom(LAST_NAMES)}`, pos: randomFrom(POSITIONS), team: randomFrom(TEAMS.filter(t => t.ovr > 90)) };
+                const stats = player.pos === 'QB' ? `${(Math.random() * 2000 + 2500).toFixed(0)} YDS, ${(Math.random() * 20 + 20).toFixed(0)} TD` : `${(Math.random() * 800 + 800).toFixed(0)} YDS, ${(Math.random() * 10 + 8).toFixed(0)} TD`;
+                heismanList.innerHTML += `<div class="heisman-card p-3 rounded-md"><div class="flex justify-between items-center"><div class="font-bold text-lg">${i+1}. ${player.name} <span class="text-sm font-normal text-gray-400">${player.pos}, ${player.team.abbr}</span></div><img src="${player.team.logo}" class="h-8 w-8"></div><p class="text-yellow-400">${stats}</p></div>`;
+            }
+        }
+
+        function renderNCAANews() {
+            const newsList = document.getElementById('ncaa-news-list');
+            newsList.innerHTML = '';
+            const headlines = (JSON.parse(sessionStorage.getItem('weeklyHeadlines') || '[]')).slice(0, 4);
+            headlines.forEach(headline => { newsList.innerHTML += `<div class="bg-gray-700 p-2 rounded-md"><p class="text-sm">${headline}</p></div>`; });
+        }
+
+        function renderRecruitingCentral() {
+            const topProspects = document.getElementById('recruiting-top-prospects');
+            const commitments = document.getElementById('recruiting-commitments');
+            const feature = document.getElementById('recruiting-feature');
+            topProspects.innerHTML = '<h4>Top 10 Prospects</h4><ul class="text-xs list-decimal list-inside"></ul>';
+            commitments.innerHTML = '<h4>Recent Commits</h4><div class="text-xs space-y-1"></div>';
+            
+            for(let i=0; i<10; i++) {
+                const stars = '★'.repeat(Math.random() > 0.7 ? 5 : 4);
+                topProspects.querySelector('ul').innerHTML += `<li>${randomFrom(FIRST_NAMES)} ${randomFrom(LAST_NAMES)} (${randomFrom(POSITIONS)}) ${stars}</li>`;
+            }
+            for(let i=0; i<3; i++) {
+                const team = randomFrom(TEAMS.filter(t => t.ovr > 85));
+                commitments.querySelector('div').innerHTML += `<p>★★★★★ ${randomFrom(FIRST_NAMES)} ${randomFrom(LAST_NAMES)} (${randomFrom(POSITIONS)}) has committed to <span class="font-bold">${team.name}</span>.</p>`;
+            }
+            const hotbed = randomFrom(RECRUITING_HOTBEDS);
+            feature.innerHTML = `<h4 class="font-bold">Hotbed: ${hotbed.region}</h4><p class="text-xs">${hotbed.story}</p>`;
+        }
+
+        function startGame() {
+            currentDown = 1; yardsToGo = 10; playerScore = 0; cpuScore = 0; gameQuarter = 1; gameClock = 120; isOvertime = false;
+            if (Math.random() < 0.5) { possession = 'Player'; startsSecondHalf = 'CPU'; ballOn = 25; } else { possession = 'CPU'; startsSecondHalf = 'Player'; ballOn = 75; }
+            playerLogoEl.src = playerTeam.logo; cpuLogoEl.src = cpuTeam.logo;
+            playerAbbr.textContent = playerTeam.abbr; cpuAbbr.textContent = cpuTeam.abbr;
+            resultLogEl.textContent = `The game is underway! ${possession} will receive the opening kickoff.`;
+            resetDriveStats(); updateDisplay();
+        }
+
+        function runClock() {
+            if(isOvertime) return;
+            const timeToRun = Math.floor(Math.random() * 5) + 5;
+            gameClock -= timeToRun;
+            if (gameClock <= 0) {
+                gameClock = 0;
+                setTimeout(endQuarter, 1000);
+            }
+            updateClockDisplay();
+        }
+        
+        function endQuarter() {
+            if (gameClock > 0) return;
+            showDriveSummary("End of Quarter"); gameQuarter++;
+            if (gameQuarter > 4 && !isOvertime) { endGame(); } 
+            else {
+                gameClock = 120;
+                if (gameQuarter === 3) {
+                    possession = startsSecondHalf;
+                    ballOn = (possession === 'Player') ? 25 : 75; currentDown = 1; yardsToGo = 10;
+                    animateResult('Halftime is over! ' + possession + ' gets the ball.', false, 0, false);
+                    resetDriveStats();
+                } else if (!isOvertime) {
+                     animateResult(`End of Quarter ${gameQuarter-1}.`, false, 0, false);
+                }
+                updateDisplay();
+            }
+        }
+        
+        function updateClockDisplay() {
+            if(isOvertime) return;
+            const minutes = Math.floor(gameClock / 60); const seconds = gameClock % 60;
+            clockDisplay.textContent = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        function updateDisplay() {
+            playerScoreEl.textContent = playerScore; cpuScoreEl.textContent = cpuScore;
+            possessionEl.textContent = possession;
+            possessionEl.className = possession === 'Player' ? 'font-bold player-theme-text' : 'font-bold cpu-theme-text';
+            playerScoreContainer.classList.toggle('player-glow', possession === 'Player');
+            cpuScoreContainer.classList.toggle('cpu-glow', possession === 'CPU');
+            const downSuffix = currentDown === 1 ? 'st' : currentDown === 2 ? 'nd' : currentDown === 3 ? 'rd' : 'th';
+            downEl.textContent = `${currentDown}${downSuffix}`;
+            yardsToGoEl.textContent = (possession === 'Player' && ballOn + yardsToGo >= 100) || (possession === 'CPU' && ballOn - yardsToGo <= 0) ? "Goal" : yardsToGo;
+            if (possession === 'Player') ballOnEl.textContent = ballOn === 50 ? 'the 50' : ballOn < 50 ? `own ${ballOn}` : `CPU's ${100 - ballOn}`;
+            else ballOnEl.textContent = ballOn === 50 ? 'the 50' : ballOn > 50 ? `own ${100 - ballOn}` : `Player's ${ballOn}`;
+            ballMarkerEl.style.left = `${ballOn}%`;
+            quarterDisplay.textContent = isOvertime ? 'OT' : gameQuarter;
+            updateClockDisplay();
+            setupControls();
+        }
+        
+        function setupControls() {
+            buttonContainerEl.innerHTML = '';
+            const isOffense = possession === 'Player';
+            const regularPlays = isOffense ? plays.offense : plays.defense;
+            const specialPlays = isOffense ? plays.offenseSpecial : plays.defenseSpecial;
+            const borderColor = isOffense ? 'player-theme-border' : 'cpu-theme-border';
+            controlsTitleEl.textContent = `Choose Your ${isOffense ? 'Offensive' : 'Defensive'} Play:`;
+            
+            regularPlays.forEach(playName => createButton(playName, `bg-gray-700 hover:bg-gray-600 border-2 ${borderColor} text-white`, handlePlaySelection));
+            specialPlays.forEach(playName => createButton(playName, 'special-teams-button border-2 border-yellow-800 text-white', handlePlaySelection));
+        }
+        function createButton(text, classes, handler) { 
+            const button = document.createElement('button');
+            button.textContent = text;
+            button.className = `play-button w-full font-bold py-3 px-4 rounded-lg text-sm md:text-base ${classes}`;
+            button.onclick = () => handler(text);
+            buttonContainerEl.appendChild(button);
+        }
+        function setButtonsDisabled(disabled) { buttonContainerEl.querySelectorAll('button').forEach(b => b.disabled = disabled); }
+        function getCpuDefensivePlay() { return randomFrom(plays.defense); }
+        function getCpuOffensivePlay() { return randomFrom(plays.offense); }
+
+        function handlePlaySelection(selectedPlayName) {
+            setButtonsDisabled(true);
+            
+            if (Math.random() < 0.05) { handlePenalty(); return; }
+
+            let offensivePlay, defensivePlay;
+            if (possession === 'Player') { offensivePlay = selectedPlayName; defensivePlay = getCpuDefensivePlay(); }
+            else { defensivePlay = selectedPlayName; offensivePlay = getCpuOffensivePlay(); }
+            const isOffensivePlaySpecial = plays.offenseSpecial.includes(offensivePlay);
+            if (isOffensivePlaySpecial) { defensivePlay = offensivePlay === 'Field Goal' ? 'FG Block' : 'Punt Return'; }
+            else if (plays.defenseSpecial.includes(defensivePlay)) { defensivePlay = 'All-Out Blitz'; }
+            setTimeout(() => {
+                if (isOffensivePlaySpecial) resolveSpecialPlay(offensivePlay, defensivePlay);
+                else resolvePlay(offensivePlay, defensivePlay);
+            }, 500);
+        }
+        
+        function handlePenalty() {
+            const isOffensivePenalty = Math.random() < 0.5;
+            const penaltyTeam = (isOffensivePenalty && possession === 'Player') || (!isOffensivePenalty && possession === 'CPU') ? playerTeam.name : cpuTeam.name;
+            let logMessage, penaltyYards;
+
+            if (isOffensivePenalty) {
+                penaltyYards = -10;
+                logMessage = `PENALTY: Offensive Holding on ${penaltyTeam}. 10 yard penalty, repeat down.`;
+                if(possession === 'Player') ballOn += penaltyYards; else ballOn -= penaltyYards;
+                yardsToGo -= penaltyYards;
+            } else {
+                penaltyYards = 15;
+                logMessage = `PENALTY: Defensive Pass Interference on ${penaltyTeam}. Automatic First Down.`;
+                if(possession === 'Player') ballOn += penaltyYards; else ballOn -= penaltyYards;
+                currentDown = 1; yardsToGo = 10;
+            }
+            animateResult(logMessage, false, 0, false);
+            setTimeout(() => { updateDisplay(); setButtonsDisabled(false); }, 1500);
+        }
+
+        function resolvePlay(offPlay, defPlay) {
+            const outcome = outcomes[offPlay][defPlay];
+            let yardsGained = 0, logMessage = '', isTurnover = false, isSack = false, feedback = '';
+            
+            if (outcome.sack) { isSack = true; yardsGained = outcome.sack;
+            } else if (outcome.fiftyFifty) { if (Math.random() < 0.5) { isSack = true; yardsGained = Math.floor(Math.random() * (outcome.fiftyFifty.sackMax - outcome.fiftyFifty.sackMin + 1)) + outcome.fiftyFifty.sackMin; } else yardsGained = 0;
+            } else { yardsGained = Math.floor(Math.random() * (outcome.max - outcome.min + 1)) + outcome.min; }
+
+            const currentOffensiveTeam = possession === 'Player' ? playerTeam : cpuTeam;
+            if (currentOffensiveTeam.personality_key === 'run_boost' && (offPlay.includes('Dive') || offPlay.includes('Zone') || offPlay.includes('Draw'))) yardsGained = Math.ceil(yardsGained * 1.05);
+            if (currentOffensiveTeam.personality_key === 'pass_boost' && (offPlay.includes('Pass') || offPlay.includes('Action') || offPlay.includes('Verticals'))) yardsGained = Math.ceil(yardsGained * 1.05);
+            if (currentOffensiveTeam.personality_key === 'big_gain_chance' && yardsGained > 5 && Math.random() < 0.1) yardsGained += Math.floor(Math.random() * 10) + 5;
+            
+            const currentDefensiveTeam = possession === 'Player' ? cpuTeam : playerTeam;
+            let intChance = (outcome.int || 0);
+            if (currentDefensiveTeam.personality_key === 'int_chance') intChance += 0.05;
+
+            if (intChance > 0 && Math.random() < intChance) {
+                isTurnover = true;
+                logMessage = `INTERCEPTION! ${possession}'s ${offPlay} is picked off!`;
+                feedback = `${defPlay} was the perfect call.`;
+            } else {
+                const yardText = isSack ? `SACKED for a loss of ${Math.abs(yardsGained)}!` : yardsGained > 0 ? `gained ${yardsGained} yards.` : yardsGained < 0 ? `lost ${Math.abs(yardsGained)} yards.` : `no gain.`;
+                logMessage = `${possession} runs ${offPlay} vs ${defPlay}. ${yardText}`;
+                if (yardsGained <= 1 && !isSack) feedback = `Result: ${defPlay} countered ${offPlay}.`;
+                else if (yardsGained > 15) feedback = `Result: ${offPlay} was highly effective against ${defPlay}.`;
+            }
+            
+            driveStats.plays++;
+            const isKeyPlay = Math.abs(yardsGained) >= 20 || isTurnover;
+            animateResult(logMessage, isTurnover, yardsGained, yardsGained >= yardsToGo, feedback, isKeyPlay);
+            if (isTurnover) { setTimeout(() => switchPossession(false, false, true, "Interception"), 1500); return; }
+            
+            const oldBallOn = ballOn;
+            if (possession === 'Player') ballOn += yardsGained; else ballOn -= yardsGained;
+            yardsToGo -= yardsGained;
+            animateFieldPosition(oldBallOn, yardsGained);
+            runClock();
+            setTimeout(() => checkGameState(), 800);
+        }
+        
+        function resolveSpecialPlay(offPlay, defPlay) {
+            if (offPlay === 'Field Goal') {
+                let chance = 0; const fieldGoalYardage = (possession === 'Player') ? 100 - ballOn + 17 : ballOn + 17;
+                if (fieldGoalYardage < 47) chance = 0.85; else if (fieldGoalYardage <= 57) chance = 0.60; else chance = 0.20;
+                if (defPlay === 'FG Block') chance /= 2;
+                if (Math.random() < chance) {
+                    animateResult(`${possession} kicks a ${fieldGoalYardage}yd Field Goal... GOOD!`, false, 0, true, '', true);
+                    animateScore(false);
+                } else { animateResult(`${possession} kicks a ${fieldGoalYardage}yd Field Goal... NO GOOD!`, true, 0, false, '', true); setTimeout(() => switchPossession(false, false, true, "Missed FG"), 1500); }
+            } else if (offPlay === 'Punt') {
+                const puntDist = Math.floor(Math.random() * 11) + 40; const returnYards = Math.floor(Math.random() * 11) + 5; const netPunt = puntDist - returnYards;
+                animateResult(`${possession} punts ${puntDist} yards. A ${returnYards} yard return.`, true, 0, false, '', true);
+                if (possession === 'Player') ballOn += netPunt; else ballOn -= netPunt;
+                setTimeout(() => switchPossession(false, false, true, "Punt"), 1500);
+            }
+            runClock();
+        }
+
+        function animateResult(message, isTurnover, yards, isFirstDown, feedback, isKeyPlay) {
+            resultLogContainer.classList.remove('flash-green', 'flash-yellow', 'flash-red', 'key-play');
+            let outcomeCategory = 'yellow';
+            if (isTurnover || yards < 0 || (currentDown === 4 && !isFirstDown)) outcomeCategory = 'red';
+            else if (isFirstDown || (possession === 'Player' && ballOn + (yards || 0) >= 100) || (possession === 'CPU' && ballOn - (yards || 0) <= 0)) outcomeCategory = 'green';
+            const flashClass = `flash-${outcomeCategory}`;
+            resultLogContainer.classList.add(flashClass);
+            if (isKeyPlay) resultLogContainer.classList.add('key-play');
+            
+            resultLogEl.innerHTML = `${message} <br> <span class='text-xs italic text-gray-500'>${feedback || ''}</span>`;
+            setTimeout(() => { resultLogContainer.classList.remove(flashClass); }, 800);
+        }
+        
+        function animateFieldPosition(oldBallOn, yardsGained) { 
+            const newBallOn = possession === 'Player' ? oldBallOn + yardsGained : oldBallOn - yardsGained;
+            ballMarkerEl.style.left = `${newBallOn}%`;
+            yardGainText.textContent = yardsGained >= 0 ? `+${yardsGained}` : `${yardsGained}`;
+            yardGainText.style.left = `${(oldBallOn + newBallOn) / 2}%`;
+            yardGainText.style.opacity = '1';
+            setTimeout(() => { yardGainText.style.opacity = '0'; }, 800);
+        }
+        
+        function animateScore(isTd) {
+            const scoringTeam = possession;
+            const scoreEl = scoringTeam === 'Player' ? playerScoreEl : cpuScoreEl;
+            let currentScoreState = scoringTeam === 'Player' ? playerScore : cpuScore; const points = isTd ? 7 : 3;
+            if (isTd) touchdownBanner.classList.remove('hidden');
+            const targetScore = currentScoreState + points;
+            const interval = setInterval(() => {
+                currentScoreState++; scoreEl.textContent = currentScoreState;
+                if (currentScoreState >= targetScore) {
+                    clearInterval(interval);
+                    if (scoringTeam === 'Player') playerScore = targetScore; else cpuScore = targetScore;
+                    if(isOvertime) { endGame(); return; }
+                    if(!isTd) { setTimeout(() => switchPossession(false, true, false, "Field Goal"), 1500); }
+                }
+            }, 100);
+            if (isTd) setTimeout(() => touchdownBanner.classList.add('hidden'), 2500);
+        }
+        
+        function checkGameState() {
+            if ((possession === 'Player' && ballOn >= 100) || (possession === 'CPU' && ballOn <= 0)) {
+                animateResult("TOUCHDOWN!", false, 0, true, '', true);
+                animateScore(true);
+                setTimeout(() => { if (!isOvertime) switchPossession(true, false, false, "Touchdown"); }, 800);
+                return;
+            }
+            if (yardsToGo <= 0) { currentDown = 1; yardsToGo = (possession === 'Player') ? Math.min(10, 100 - ballOn) : Math.min(10, ballOn);
+            } else { currentDown++; }
+            if (currentDown > 4) {
+                animateResult(`Turnover on downs!`, true, 0, false, '', true);
+                setTimeout(() => switchPossession(false, false, true, "Turnover on Downs"), 800);
+                return;
+            }
+            if (gameClock === 0 && gameQuarter >= 4 && !isOvertime) { endGame(); return; }
+            updateDisplay(); setButtonsDisabled(false);
+        }
+
+        function switchPossession(isTouchdown = false, isKickoff = false, isTurnover = false, reason = "") {
+            showDriveSummary(reason);
+            possession = (possession === 'Player') ? 'CPU' : 'Player';
+            currentDown = 1; yardsToGo = 10;
+            if (isTouchdown || isKickoff) { ballOn = (possession === 'Player') ? 25 : 75; }
+            resetDriveStats();
+            setTimeout(() => {
+                if (!isTurnover) animateResult(`${possession}'s ball! First and ten.`, false, 0, true);
+                updateDisplay(); setButtonsDisabled(false);
+            }, isTouchdown ? 2600 : 1000);
+        }
+        
+        function resetDriveStats() {
+            driveStats.plays = 0;
+            driveStats.startYard = ballOn;
+            driveStats.startTime = gameClock;
+            driveStats.startQuarter = gameQuarter;
+        }
+
+        function showDriveSummary(reason) {
+            const yardsGained = Math.abs(ballOn - driveStats.startYard);
+            const timeElapsed = (driveStats.startQuarter - gameQuarter) * 120 + (driveStats.startTime - gameClock);
+            const minutes = Math.floor(timeElapsed / 60);
+            const seconds = timeElapsed % 60;
+
+            driveSummaryTextEl.textContent = `${driveStats.plays} plays, ${yardsGained} yards, ${minutes}:${seconds.toString().padStart(2, '0')} (${reason})`;
+            driveSummaryEl.classList.remove('hidden');
+            setTimeout(() => driveSummaryEl.classList.add('hidden'), 4000);
+        }
+
+        function endGame() {
+            setButtonsDisabled(true); let resultText = '';
+            if (playerScore > cpuScore) resultText = 'YOU WIN!';
+            else if (cpuScore > playerScore) resultText = 'YOU LOSE.';
+            else { 
+                isOvertime = true; possession = Math.random() < 0.5 ? 'Player' : 'CPU';
+                ballOn = possession === 'Player' ? 25 : 75; currentDown = 1; yardsToGo = 10;
+                animateResult(`Tied! Entering Sudden Death Overtime. ${possession} wins the toss.`, false, 0, false);
+                setTimeout(() => { updateDisplay(); setButtonsDisabled(false); }, 1500); return;
+            }
+
+            postGameResult.textContent = resultText;
+            postGameScore.textContent = `${playerTeam.name}: ${playerScore} - ${cpuTeam.name}: ${cpuScore}`;
+            
+            if (gameMode === 'Season Mode') {
+                const game = seasonSchedule.find(g => g.week === playedWeek);
+                updateGameResult(game, playerScore, cpuScore);
+                if(!game.bowlGame) { 
+                    currentWeek++; 
+                    updateWeeklyNews(); 
+                }
+                
+                postGameBtn.textContent = "Return to Season Hub";
+                postGameBtn.onclick = () => { postGameScreen.classList.add('hidden'); switchScreen(seasonHubScreen); renderSeasonHub(); };
+            } else {
+                postGameBtn.textContent = "Play Again";
+                postGameBtn.onclick = () => { postGameScreen.classList.add('hidden'); setupMainMenu(); };
+            }
+            setTimeout(() => postGameScreen.classList.remove('hidden'), 1500);
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+             populateTeamData();
+             init();
+        });
+
+    </script>
+</body>
+</html>
+
