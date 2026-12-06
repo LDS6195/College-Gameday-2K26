@@ -49,9 +49,14 @@
         
         /* V8 Title Screen */
         #titleScreen {
-            background-image: url('https://images2.minutemediacdn.com/image/upload/c_crop,x_0,y_105,w_3600,h_2025/c_fill,w_720,ar_16:9,f_auto,q_auto,g_auto/images/ImagnImages/mmsport/152/01k3mcq25n77wkh9qn4s.jpg');
-            background-size: cover;
-            background-position: center;
+            background-color: #000;
+        }
+        @keyframes subtle-pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.03); }
+        }
+        .bg-pulse {
+            animation: subtle-pulse 6s ease-in-out infinite;
         }
         .title-logo { text-shadow: 2px 2px 0 #000, 4px 4px 0 var(--player-primary, #3b82f6), 0 0 20px rgba(0,0,0,0.8); }
         .press-start { animation: pulse-fade 2s infinite; text-shadow: 0 0 5px black, 0 0 10px black; }
@@ -91,8 +96,8 @@
 <body class="bg-gray-900 text-white flex items-center justify-center min-h-screen p-4">
 
     <!-- V8.1 Title Screen -->
-    <div id="titleScreen" class="absolute inset-0 flex flex-col items-center justify-center transition-opacity duration-500 ease-in-out bg-black">
-        <div class="absolute inset-0 bg-cover bg-center" style="background-image: url('https://images2.minutemediacdn.com/image/upload/c_crop,x_0,y_105,w_3600,h_2025/c_fill,w_1920,ar_16:9,f_auto,q_auto,g_auto/images/ImagnImages/mmsport/152/01k3mcq25n77wkh9qn4s.jpg'); opacity: 0.5;"></div>
+    <div id="titleScreen" class="absolute inset-0 flex flex-col items-center justify-center transition-opacity duration-500 ease-in-out bg-black overflow-hidden">
+        <div class="absolute inset-0 bg-cover bg-center bg-pulse opacity-60" style="background-image: url('https://images2.minutemediacdn.com/image/upload/c_crop,x_0,y_105,w_3600,h_2025/c_fill,w_1920,ar_16:9,f_auto,q_auto,g_auto/images/ImagnImages/mmsport/152/01k3mcq25n77wkh9qn4s.jpg');"></div>
         <div class="relative text-center">
             <h1 class="font-title text-8xl md:text-9xl text-white title-logo">College Gameday 2K26</h1>
             <p class="press-start text-2xl text-white mt-12 font-bold uppercase">Press Start to Continue</p>
@@ -973,4 +978,3 @@
     </script>
 </body>
 </html>
-
